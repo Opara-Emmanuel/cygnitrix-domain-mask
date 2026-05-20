@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CyberShield Cygnitrix Automation Control Center and Workflow Engine. Secure, high-performance hybrid automation interface.">
+    <title>Cygnitrix Automation Engine</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #080b11;
+            --bg-secondary: #111622;
+            --accent-glow: #00f2fe;
+            --accent-flow: #4facfe;
+            --text-main: #f5f7fa;
+            --text-muted: #8a99ad;
+            --border-glow: rgba(0, 242, 254, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-primary);
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+        }
+
+        /* Ambient background glow */
+        .ambient-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.08) 0%, rgba(79, 172, 254, 0.03) 50%, rgba(0, 0, 0, 0) 100%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            pointer-events: none;
+            filter: blur(80px);
+        }
+
+        /* Loading Screen styles */
+        #loader-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+        }
+
+        .loader-card {
+            background: rgba(17, 22, 34, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glow);
+            padding: 3rem 4rem;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 242, 254, 0.05);
+            text-align: center;
+            z-index: 10;
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Glowing card border indicator */
+        .loader-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(0, 242, 254, 0.1),
+                transparent
+            );
+            transform: skewX(-25deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -150%; }
+            100% { left: 150%; }
+        }
+
+        .logo-container {
+            position: relative;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Premium futuristic spinner */
+        .spinner-outer {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 242, 254, 0.05);
+            border-top-color: var(--accent-glow);
+            border-bottom-color: var(--accent-flow);
+            animation: spin 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+            position: relative;
+        }
+
+        .spinner-inner {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-left-color: #f72585;
+            border-right-color: #7209b7;
+            animation: spin-reverse 1.5s linear infinite;
+        }
+
+        .logo-icon {
+            position: absolute;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-main);
+            text-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: -1px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes spin-reverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        .loader-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--text-main) 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .loader-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-bottom: 2rem;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-flow), var(--accent-glow));
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+            border-radius: 10px;
+            transition: width 0.4s ease-out;
+        }
+
+        .status-text {
+            font-size: 0.8rem;
+            color: var(--accent-glow);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Iframe Container */
+        #iframe-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #engine-frame {
+            border: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: var(--bg-primary);
+        }
+
+        /* Frame visible state */
+        #engine-frame.loaded {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow"></div>
+
+    <!-- Premium Preloader Screen -->
+    <div id="loader-screen">
+        <div class="loader-card">
+            <div class="logo-container">
+                <div class="spinner-outer"></div>
+                <div class="spinner-inner"></div>
+                <div class="logo-icon">C</div>
+            </div>
+            <h1 class="loader-title">CYGNITRIX</h1>
+            <p class="loader-subtitle">AUTOMATION ENGINE</p>
+            
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar-fill"></div>
+            </div>
+            <div id="status-label" class="status-text">Securing Connection...</div>
+        </div>
+    </div>
+
+    <!-- Active Frame Container -->
+    <div id="iframe-container">
+        <iframe 
+            id="engine-frame" 
+            src="https://eco-x-986-cygnitrix-automations.hf.space" 
+            allow="clipboard-read; clipboard-write; geolocation; microphone; camera"
+            title="Cygnitrix Automations UI">
+        </iframe>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const frame = document.getElementById("engine-frame");
+            const loader = document.getElementById("loader-screen");
+            const progressBar = document.getElementById("progress-bar");
+            const statusLabel = document.getElementById("status-label");
+
+            // Status updates for loading visual progression
+            const statuses = [
+                { percent: 15, text: "Resolving Host Network..." },
+                { percent: 35, text: "Securing SSL Cryptography..." },
+                { percent: 55, text: "Initializing Orchestration Layer..." },
+                { percent: 75, text: "Allocating Safe Sandbox memory..." },
+                { percent: 90, text: "Synchronizing Webhook pipelines..." },
+                { percent: 100, text: "Connection Verified. Ready." }
+            ];
+
+            let statusIndex = 0;
+            
+            // Advance progress simulation until frame loads
+            const progressInterval = setInterval(() => {
+                if (statusIndex < statuses.length - 1) {
+                    progressBar.style.width = `${statuses[statusIndex].percent}%`;
+                    statusLabel.textContent = statuses[statusIndex].text;
+                    statusIndex++;
+                }
+            }, 600);
+
+            // Handle iframe load
+            frame.addEventListener("load", () => {
+                clearInterval(progressInterval);
+                
+                // Complete progress bar instantly
+                progressBar.style.width = "100%";
+                statusLabel.textContent = "Access Granted. Loading Portal...";
+                
+                setTimeout(() => {
+                    // Reveal iframe
+                    frame.classList.add("loaded");
+                    
+                    // Fade out loader screen
+                    loader.style.opacity = "0";
+                    loader.style.visibility = "hidden";
+                }, 400);
+            });
+
+            // Backup timeout in case iframe fails or takes too long to load (e.g., cold start)
+            setTimeout(() => {
+                if (loader.style.visibility !== "hidden") {
+                    clearInterval(progressInterval);
+                    progressBar.style.width = "100%";
+                    statusLabel.textContent = "Optimizing Performance...";
+                    setTimeout(() => {
+                        frame.classList.add("loaded");
+                        loader.style.opacity = "0";
+                        loader.style.visibility = "hidden";
+                    }, 500);
+                }
+            }, 8000); // 8 second fallback
+        });
+    </script>
+</body>
+</html>
